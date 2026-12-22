@@ -1,8 +1,8 @@
 # POP! GRAND PRIX
 
 ![make.fun](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)
-![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/maxinung/kart-01/rank.svg)
-![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/maxinung/kart-01/reward.svg)
+![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/maxinung/makefun-kart-01/rank.svg)
+![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/maxinung/makefun-kart-01/reward.svg)
 
 A refined soda-diner 3D kart racer (deep teal, cream, coral and amber) set inside a giant soda bottling plant.
 Eight karts, three laps, drift-boost cornering, item crates that favour
@@ -40,3 +40,7 @@ exactly once; the bubble eats the hit instead.
   writes `dossier.json` through the vendored kit library
 
 MIT licensed; see `LICENSE`.
+
+## Built for make.fun
+
+Entered in [best-kart-racer-game-20261222-1600](https://make.fun/competitions/best-kart-racer-game-20261222-1600) on [make.fun](https://make.fun/?ref=d14sycdw).
