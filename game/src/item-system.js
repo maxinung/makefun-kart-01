@@ -11,10 +11,10 @@ import {
 const THREE = window.THREE;
 
 export const ITEM_INFO = {
-  burst: { label: 'SODA BURST', color: '#ff9f1c' },
-  shield: { label: 'BUBBLE SHIELD', color: '#22c8e5' },
-  syrup: { label: 'SYRUP SLICK', color: '#9b5de5' },
-  cap: { label: 'BOTTLE CAP', color: '#ff4769' },
+  burst: { label: 'SODA BURST', color: '#d97e36' },
+  shield: { label: 'BUBBLE SHIELD', color: '#2e8b8b' },
+  syrup: { label: 'SYRUP SLICK', color: '#6e4a7e' },
+  cap: { label: 'BOTTLE CAP', color: '#c94a4a' },
 };
 
 // Comeback table: the further back you run, the better the draw.
@@ -51,11 +51,11 @@ export class ItemSystem {
       // Glowing core and a tilted halo ring so a crate reads as a
       // pickup from halfway down the straight.
       const core = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.62), glowingTrim(0xffe14d, 1.15),
+        new THREE.OctahedronGeometry(0.62), glowingTrim(0xe3a63b, 1.15),
       );
       mesh.add(core);
       const halo = new THREE.Mesh(
-        new THREE.TorusGeometry(1.85, 0.09, 8, 30), glowingTrim(0x3dffc8, 0.9),
+        new THREE.TorusGeometry(1.85, 0.09, 8, 30), glowingTrim(0x5fa88a, 0.9),
       );
       halo.rotation.x = Math.PI / 2.6;
       mesh.add(halo);
@@ -80,8 +80,8 @@ export class ItemSystem {
   dropPuddle(x, z, owner, permanent = false) {
     const mesh = new THREE.Mesh(
       new THREE.CircleGeometry(3.1, 22),
-      glossyPaint(0x7b2dbe, {
-        roughness: 0.12, emissive: 0x2c0a4a, emissiveIntensity: 0.8,
+      glossyPaint(0x5e3a6e, {
+        roughness: 0.12, emissive: 0x2a1a33, emissiveIntensity: 0.8,
         transparent: true, opacity: 0.9,
       }),
     );
@@ -89,7 +89,7 @@ export class ItemSystem {
     mesh.position.set(x, 0.06, z);
     const shine = new THREE.Mesh(
       new THREE.CircleGeometry(1.5, 18),
-      new THREE.MeshBasicMaterial({ color: 0xd8b4fe, transparent: true, opacity: 0.55 }),
+      new THREE.MeshBasicMaterial({ color: 0xb9a3c7, transparent: true, opacity: 0.55 }),
     );
     shine.rotation.x = -Math.PI / 2;
     shine.position.set(x - 0.7, 0.075, z - 0.5);
@@ -102,21 +102,21 @@ export class ItemSystem {
     const mesh = new THREE.Group();
     const cap = new THREE.Mesh(
       new THREE.CylinderGeometry(0.85, 0.95, 0.42, 24),
-      brushedMetal(0xff4769, { roughness: 0.3, emissive: 0x550f22 }),
+      brushedMetal(0xc94a4a, { roughness: 0.3, emissive: 0x550f22 }),
     );
     cap.castShadow = true;
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
       const ridge = new THREE.Mesh(
         new THREE.BoxGeometry(0.16, 0.44, 0.16),
-        brushedMetal(0xb81f45, { roughness: 0.35 }),
+        brushedMetal(0x8e3340, { roughness: 0.35 }),
       );
       ridge.position.set(Math.cos(a) * 0.94, 0, Math.sin(a) * 0.94);
       mesh.add(ridge);
     }
     const star = new THREE.Mesh(
       new THREE.CylinderGeometry(0.45, 0.45, 0.5, 5),
-      glowingTrim(0xffe14d, 0.75),
+      glowingTrim(0xe3a63b, 0.75),
     );
     mesh.add(cap, star);
     mesh.position.set(owner.x + f.x * 2.6, 1.1, owner.z + f.z * 2.6);

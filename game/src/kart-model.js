@@ -6,10 +6,10 @@ import {
 } from './materials-and-light.js';
 
 const THREE = window.THREE;
-const INK = 0x1d1440;
+const INK = 0x142e2c;
 
 // Lacquered paint for bodywork; matte and metal finishes for the rest.
-function lambert(color) { return glossyPaint(color); }
+function lambert(color) { return glossyPaint(color, { roughness: 0.46 }); }
 function part(geometry, material, x, y, z) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(x, y, z);
@@ -52,7 +52,7 @@ export function buildKart(colorHex, accentHex, plateText) {
   const tub = outlined(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.62, 3.1), bodyMat));
   tub.position.y = 0.62;
   kart.add(tub);
-  const nose = outlined(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.5, 1.15), accentMat));
+  const nose = outlined(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.5, 1.15), bodyMat));
   nose.position.set(0, 0.55, 1.95);
   nose.rotation.x = 0.1;
   kart.add(nose);
@@ -66,11 +66,11 @@ export function buildKart(colorHex, accentHex, plateText) {
   kart.add(frontWing);
   for (const side of [-1, 1]) {
     kart.add(part(new THREE.SphereGeometry(0.21, 14, 10),
-      glowingTrim(0xfff3a6, 0.9), side * 0.52, 0.8, 2.6));
+      glowingTrim(0xf0d9a8, 0.9), side * 0.52, 0.8, 2.6));
     kart.add(part(new THREE.BoxGeometry(0.12, 0.44, 0.66), accentMat, side * 1.24, 0.48, 2.72));
   }
   for (const side of [-1, 1]) {
-    const pod = outlined(new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 1.85), accentMat));
+    const pod = outlined(new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 1.85), bodyMat));
     pod.position.set(side * 1.14, 0.6, -0.2);
     kart.add(pod);
     for (let v = 0; v < 3; v++) {
@@ -90,7 +90,7 @@ export function buildKart(colorHex, accentHex, plateText) {
   kart.add(seat);
   kart.add(part(new THREE.BoxGeometry(0.78, 0.42, 0.2), accentMat, 0, 1.74, -1.26));
   kart.add(part(new THREE.TorusGeometry(0.56, 0.07, 10, 22, Math.PI), chrome, 0, 1.3, -1.32));
-  const wing = outlined(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.16, 0.62), accentMat));
+  const wing = outlined(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.16, 0.62), bodyMat));
   wing.position.set(0, 1.52, -1.78);
   wing.rotation.x = 0.22;
   kart.add(wing);
@@ -112,7 +112,7 @@ export function buildKart(colorHex, accentHex, plateText) {
 
   // Driver: suit torso, big helmet, dark visor, arms to the wheel.
   const driver = new THREE.Group();
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.55, 6, 12), accentMat);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.55, 6, 12), bodyMat);
   torso.position.set(0, 1.28, -0.55);
   torso.rotation.x = 0.18;
   torso.castShadow = true;
@@ -158,7 +158,7 @@ export function buildKart(colorHex, accentHex, plateText) {
   for (const [x, z, front] of [[-1.05, 1.35, 1], [1.05, 1.35, 1], [-1.08, -1.25, 0], [1.08, -1.25, 0]]) {
     const pivot = new THREE.Group();
     pivot.position.set(x, front ? 0.52 : 0.6, z);
-    const tyre = new THREE.Mesh(tyreGeo, matteSurface(0x1b1830, { roughness: 0.96 }));
+    const tyre = new THREE.Mesh(tyreGeo, matteSurface(0x1e2226, { roughness: 0.96 }));
     tyre.rotation.z = Math.PI / 2;
     tyre.castShadow = true;
     const hub = new THREE.Mesh(hubGeo, brushedMetal(accentHex, { roughness: 0.3 }));
@@ -167,7 +167,7 @@ export function buildKart(colorHex, accentHex, plateText) {
     spinner.add(tyre, hub);
     // Tread blocks and three spokes make wheel spin readable at speed.
     const treadGeo = new THREE.BoxGeometry(0.4, 0.09, 0.2);
-    const treadMat = matteSurface(0x322b52, { roughness: 1 });
+    const treadMat = matteSurface(0x2e3438, { roughness: 1 });
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2;
       const block = new THREE.Mesh(treadGeo, treadMat);
@@ -192,7 +192,7 @@ export function buildKart(colorHex, accentHex, plateText) {
   for (const side of [-1, 1]) {
     const flame = new THREE.Mesh(
       new THREE.ConeGeometry(0.38, 2.3, 14),
-      new THREE.MeshBasicMaterial({ color: 0x19e6c8, transparent: true, opacity: 0.88 }),
+      new THREE.MeshBasicMaterial({ color: 0x5fa88a, transparent: true, opacity: 0.88 }),
     );
     flame.rotation.x = -Math.PI / 2;
     flame.position.set(side * 0.55, 0.76, -3.15);
@@ -211,14 +211,14 @@ export function buildKart(colorHex, accentHex, plateText) {
   }
   const shield = new THREE.Mesh(
     new THREE.SphereGeometry(2.4, 26, 18),
-    glossyPaint(0x7fe3f2, {
+    glossyPaint(0xa8c8c4, {
       roughness: 0.1, transparent: true, opacity: 0.3,
-      emissive: 0x1b7f96, emissiveIntensity: 0.55,
+      emissive: 0x177e7a, emissiveIntensity: 0.55,
     }),
   );
   shield.material.depthWrite = false;
   const equator = new THREE.Mesh(
-    new THREE.TorusGeometry(2.4, 0.05, 8, 40), glowingTrim(0xbffcff, 0.7),
+    new THREE.TorusGeometry(2.4, 0.05, 8, 40), glowingTrim(0xd8e4dc, 0.7),
   );
   equator.rotation.x = Math.PI / 2;
   shield.add(equator);

@@ -13,7 +13,7 @@ import {
 } from './materials-and-light.js';
 
 const THREE = window.THREE;
-const INK = 0x1d1440;
+const INK = 0x142e2c;
 
 function ribbon(points, half, uvScale, closed) {
   const positions = [], uvs = [], indices = [];
@@ -55,7 +55,7 @@ function buildGround(scene) {
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(245, 56),
     matteSurface(0xffffff, {
-      map: floorTex, bumpMap: floorTex, bumpScale: 0.6, roughness: 0.88,
+      map: floorTex, bumpMap: floorTex, bumpScale: 0.25, roughness: 0.88,
     }),
   );
   ground.rotation.x = -Math.PI / 2;
@@ -66,12 +66,12 @@ function buildGround(scene) {
   // factory floor and gives the kerbs a shadowed plinth to sit on.
   const apron = flatMesh(
     ribbon(loopPoints, ROAD_HALF + 3.1, 0.05, true),
-    matteSurface(0x14586b, { roughness: 0.95 }), -0.06,
+    matteSurface(0x5c6e58, { roughness: 0.95 }), -0.06,
   );
   scene.add(apron);
   const plinth = flatMesh(
     ribbon(loopPoints, ROAD_HALF + 1.15, 0.05, true),
-    matteSurface(0x1d1440, { roughness: 0.9 }), -0.025,
+    matteSurface(0x142e2c, { roughness: 0.9 }), -0.025,
   );
   scene.add(plinth);
 }
@@ -91,8 +91,8 @@ function buildCurbsAndRails(scene) {
     new THREE.BoxGeometry(0.18, 0.34, 5.4), curbMat.clone(), spots.length * 2,
   );
   const dummy = new THREE.Object3D();
-  const red = new THREE.Color(0xd81f4e), white = new THREE.Color(0xfff7e6);
-  const teal = new THREE.Color(0x0e9db8), pink = new THREE.Color(0xe63b7a);
+  const red = new THREE.Color(0xa63a28), white = new THREE.Color(0xf3ead8);
+  const teal = new THREE.Color(0x14555a), pink = new THREE.Color(0xf3ead8);
   let k = 0;
   spots.forEach((p, i) => {
     for (const side of [-1, 1]) {
@@ -139,7 +139,7 @@ function buildRacingLineMarks(scene) {
   const chevrons = new THREE.InstancedMesh(
     chevronGeo,
     new THREE.MeshBasicMaterial({
-      color: 0xffe14d, transparent: true, opacity: 0.55, depthWrite: false,
+      color: 0xe3a63b, transparent: true, opacity: 0.55, depthWrite: false,
       side: THREE.DoubleSide,
     }),
     spots.length,
@@ -163,7 +163,7 @@ function buildRacingLineMarks(scene) {
   }
   const cones = new THREE.InstancedMesh(
     new THREE.ConeGeometry(0.55, 1.35, 12),
-    glossyPaint(0xff7a1a, { roughness: 0.5 }),
+    glossyPaint(0xc96a32, { roughness: 0.5 }),
     Math.max(1, coneSpots.length),
   );
   const bands = new THREE.InstancedMesh(
@@ -192,7 +192,7 @@ function buildRacingLineMarks(scene) {
 function buildStartGantry(scene) {
   const at = pointAt(0);
   const group = new THREE.Group();
-  const postMat = glossyPaint(0x7c4dff, { roughness: 0.35 });
+  const postMat = glossyPaint(0x14555a, { roughness: 0.35 });
   const checkerMat = glossyPaint(0xffffff, { map: checkerTexture(3, 9), roughness: 0.45 });
   for (const side of [-1, 1]) {
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.8, 1.1, 14), checkerMat);
@@ -204,7 +204,7 @@ function buildStartGantry(scene) {
     post.castShadow = true;
     const ball = new THREE.Mesh(
       new THREE.SphereGeometry(1.25, 20, 16),
-      glossyPaint(side < 0 ? 0xff5d8f : 0xffe14d, { roughness: 0.22 }),
+      glossyPaint(side < 0 ? 0xd94f30 : 0xe3a63b, { roughness: 0.22 }),
     );
     ball.position.copy(post.position); ball.position.y = 11.6;
     ball.castShadow = true;
@@ -231,7 +231,7 @@ function buildStartGantry(scene) {
   lightBar.position.set(0, 7.15, 0.4);
   lightBar.castShadow = true;
   group.add(lightBar);
-  [0xff4769, 0xffe14d, 0x3dffc8].forEach((color, i) => {
+  [0xc94a32, 0xe3a63b, 0x3e7c4f].forEach((color, i) => {
     const lamp = new THREE.Mesh(
       new THREE.SphereGeometry(0.42, 16, 12), glowingTrim(color, 1.1),
     );
@@ -267,7 +267,7 @@ function buildBoostPads(scene) {
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(5.4, 7),
       new THREE.MeshStandardMaterial({
-        map: tex, emissive: 0x3dffc8, emissiveMap: tex,
+        map: tex, emissive: 0xd99a3d, emissiveMap: tex,
         emissiveIntensity: 0.85, roughness: 0.35,
       }),
     );
@@ -290,7 +290,7 @@ function buildShortcut(scene) {
   scene.add(belt);
   const beltPlinth = flatMesh(
     ribbon(shortcutPoints, SHORTCUT_HALF + 1.3, 0.05, false),
-    matteSurface(0x1d1440, { roughness: 0.9 }), -0.02,
+    matteSurface(0x142e2c, { roughness: 0.9 }), -0.02,
   );
   scene.add(beltPlinth);
   // Low steel guide walls so the belt reads as a machine, not a road.
@@ -319,7 +319,7 @@ function buildShortcut(scene) {
   scene.add(walls);
   // Roller drums peeking out from under both belt edges.
   const rollerGeo = new THREE.CylinderGeometry(0.42, 0.42, 1.4, 10);
-  const rollerMat = brushedMetal(0xffb020, { roughness: 0.32 });
+  const rollerMat = brushedMetal(0xd99a3d, { roughness: 0.32 });
   const count = Math.floor(shortcutPoints.length / 6) * 2;
   const rollers = new THREE.InstancedMesh(rollerGeo, rollerMat, count);
   const dummy = new THREE.Object3D();
@@ -342,7 +342,7 @@ function buildShortcut(scene) {
   const sign = new THREE.Group();
   const board = new THREE.Mesh(
     new THREE.BoxGeometry(9.5, 2.4, 0.35),
-    glossyPaint(0xffffff, { map: signTexture('SHORTCUT →', '#e63b7a'), roughness: 0.45 }),
+    glossyPaint(0xffffff, { map: signTexture('SHORTCUT →', '#c94a32'), roughness: 0.45 }),
   );
   board.position.y = 4.6; board.castShadow = true;
   sign.add(board);

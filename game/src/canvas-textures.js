@@ -19,8 +19,8 @@ export function roadTexture() {
   // racing lines, painted edge bands and one centre dash per tile.
   const tex = makeCanvas(256, 256, (g, w, h) => {
     const base = g.createLinearGradient(0, 0, w, 0);
-    base.addColorStop(0, '#22384a'); base.addColorStop(0.5, '#2d4a61');
-    base.addColorStop(1, '#22384a');
+    base.addColorStop(0, '#2b2f33'); base.addColorStop(0.5, '#383e42');
+    base.addColorStop(1, '#2b2f33');
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 2400; i++) {
       const tone = 140 + Math.floor(Math.random() * 115);
@@ -35,11 +35,11 @@ export function roadTexture() {
       polish.addColorStop(1, 'rgba(8,18,28,0)');
       g.fillStyle = polish; g.fillRect(laneX - 26, 0, 52, h);
     }
-    g.fillStyle = '#e63b7a'; g.fillRect(0, 0, 15, h); g.fillRect(w - 15, 0, 15, h);
-    g.fillStyle = '#fff7e6'; g.fillRect(15, 0, 7, h); g.fillRect(w - 22, 0, 7, h);
+    g.fillStyle = '#d94f30'; g.fillRect(0, 0, 15, h); g.fillRect(w - 15, 0, 15, h);
+    g.fillStyle = '#f3ead8'; g.fillRect(15, 0, 7, h); g.fillRect(w - 22, 0, 7, h);
     g.fillStyle = 'rgba(29,20,64,0.55)';
     g.fillRect(22, 0, 3, h); g.fillRect(w - 25, 0, 3, h);
-    g.fillStyle = '#ffe14d';
+    g.fillStyle = '#e3a63b';
     g.fillRect(w / 2 - 6, 16, 12, 96);
     g.fillStyle = 'rgba(255,225,77,0.35)';
     g.fillRect(w / 2 - 6, 128, 12, 40);
@@ -57,12 +57,12 @@ export function conveyorTexture() {
       g.fillStyle = '#9fb6c4';
       for (const bx of [26, w - 34]) { g.beginPath(); g.arc(bx, y + 20, 5, 0, 7); g.fill(); }
     }
-    g.fillStyle = '#ffe14d';
+    g.fillStyle = '#e3a63b';
     g.beginPath();
     g.moveTo(38, 168); g.lineTo(128, 66); g.lineTo(218, 168);
     g.lineTo(218, 214); g.lineTo(128, 112); g.lineTo(38, 214);
     g.closePath(); g.fill();
-    g.fillStyle = '#ff5d8f'; g.fillRect(0, 0, 12, h); g.fillRect(w - 12, 0, 12, h);
+    g.fillStyle = '#e4573d'; g.fillRect(0, 0, 12, h); g.fillRect(w - 12, 0, 12, h);
   });
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
@@ -72,9 +72,9 @@ export function floorTexture() {
   const tex = makeCanvas(256, 256, (g, w, h) => {
     const cells = 4, cell = w / cells;
     for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
-      g.fillStyle = (x + y) % 2 ? '#0a6b58' : '#e3b96e';
+      g.fillStyle = (x + y) % 2 ? '#5f7a52' : '#71865c';
       g.fillRect(x * cell, y * cell, cell, cell);
-      g.fillStyle = 'rgba(255,255,255,0.13)';
+      g.fillStyle = 'rgba(255,255,255,0.06)';
       g.fillRect(x * cell, y * cell, cell, 7);
       g.fillStyle = 'rgba(10,40,44,0.20)';
       g.fillRect(x * cell, y * cell + cell - 8, cell, 8);
@@ -83,7 +83,7 @@ export function floorTexture() {
         g.fillRect(x * cell + Math.random() * cell, y * cell + Math.random() * cell, 3, 3);
       }
     }
-    g.strokeStyle = 'rgba(13,42,52,0.65)'; g.lineWidth = 5;
+    g.strokeStyle = 'rgba(46,62,48,0.55)'; g.lineWidth = 4;
     for (let i = 0; i <= cells; i++) {
       g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, h); g.stroke();
       g.beginPath(); g.moveTo(0, i * cell); g.lineTo(w, i * cell); g.stroke();
@@ -111,7 +111,7 @@ export function factoryWallTexture(tint) {
     for (let i = 0; i < 8; i++) {
       const wx = 14 + i * 64;
       g.fillStyle = '#17384a'; g.fillRect(wx, 52, 38, 64);
-      g.fillStyle = i % 3 ? '#bfeaff' : '#ffe9a8';
+      g.fillStyle = i % 3 ? '#cfdfd8' : '#eed9ae';
       g.fillRect(wx + 4, 56, 30, 56);
       g.fillStyle = 'rgba(255,255,255,0.75)';
       g.beginPath();
@@ -121,11 +121,11 @@ export function factoryWallTexture(tint) {
       g.beginPath(); g.moveTo(wx + 19, 52); g.lineTo(wx + 19, 116); g.stroke();
     }
     for (let x = -40; x < w + 40; x += 44) {
-      g.fillStyle = '#ffe14d';
+      g.fillStyle = '#e3a63b';
       g.beginPath();
       g.moveTo(x, h); g.lineTo(x + 22, h - 34); g.lineTo(x + 44, h - 34);
       g.lineTo(x + 22, h); g.closePath(); g.fill();
-      g.fillStyle = '#1d1440';
+      g.fillStyle = '#142e2c';
       g.beginPath();
       g.moveTo(x + 22, h); g.lineTo(x + 44, h - 34); g.lineTo(x + 66, h - 34);
       g.lineTo(x + 44, h); g.closePath(); g.fill();
@@ -139,7 +139,7 @@ export function factoryWallTexture(tint) {
 export function checkerTexture(cols = 10, rows = 2) {
   return makeCanvas(cols * 32, rows * 32, (g) => {
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      g.fillStyle = (x + y) % 2 ? '#1d1440' : '#ffffff';
+      g.fillStyle = (x + y) % 2 ? '#142e2c' : '#ffffff';
       g.fillRect(x * 32, y * 32, 32, 32);
     }
   });
@@ -147,16 +147,16 @@ export function checkerTexture(cols = 10, rows = 2) {
 
 export function bannerTexture() {
   return makeCanvas(1024, 160, (g, w, h) => {
-    g.fillStyle = '#fff7e6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f3ead8'; g.fillRect(0, 0, w, h);
     for (let x = 0; x < w / 40; x++) {
-      g.fillStyle = x % 2 ? '#1d1440' : '#ffffff';
+      g.fillStyle = x % 2 ? '#142e2c' : '#ffffff';
       g.fillRect(x * 40, 0, 40, 26); g.fillRect(x * 40 + (x % 2 ? -40 : 40), h - 26, 40, 26);
     }
-    g.font = '900 84px "Arial Black", sans-serif';
+    g.font = '76px "Racing Sans One", "Arial Black", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 12; g.strokeStyle = '#1d1440';
+    g.lineWidth = 12; g.strokeStyle = '#142e2c';
     g.strokeText('POP! GRAND PRIX', w / 2, h / 2 + 4);
-    g.fillStyle = '#ff5d8f';
+    g.fillStyle = '#14555a';
     g.fillText('POP! GRAND PRIX', w / 2, h / 2 + 4);
   });
 }
@@ -181,11 +181,11 @@ export function labelTexture(word, bg, fg) {
       g.fill();
     }
     g.fillStyle = fg; g.fillRect(0, h * 0.33, w, h * 0.34);
-    g.fillStyle = '#fff7e6';
+    g.fillStyle = '#f3ead8';
     g.fillRect(0, h * 0.33, w, 7); g.fillRect(0, h * 0.67 - 7, w, 7);
-    g.font = '900 56px "Arial Black", sans-serif';
+    g.font = '50px "Racing Sans One", "Arial Black", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 11; g.strokeStyle = '#1d1440';
+    g.lineWidth = 11; g.strokeStyle = '#142e2c';
     g.strokeText(word, w / 2, h * 0.5);
     g.fillStyle = '#ffffff';
     g.fillText(word, w / 2, h * 0.5);
@@ -204,28 +204,28 @@ export function labelTexture(word, bg, fg) {
 export function crateTexture() {
   return makeCanvas(128, 128, (g, w, h) => {
     const grad = g.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#ff8fb8'); grad.addColorStop(0.5, '#ffe14d');
-    grad.addColorStop(1, '#22c8e5');
+    grad.addColorStop(0, '#e8b34e'); grad.addColorStop(0.55, '#dfa23c');
+    grad.addColorStop(1, '#cf8f30');
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(255,255,255,0.30)';
     for (let row = 0; row < 5; row++) for (let col = 0; col < 5; col++) {
       g.beginPath(); g.arc(14 + col * 26, 14 + row * 26, 4.5, 0, 7); g.fill();
     }
-    g.strokeStyle = '#1d1440'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
-    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4;
+    g.strokeStyle = '#14555a'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+    g.strokeStyle = 'rgba(243,234,216,0.9)'; g.lineWidth = 4;
     g.strokeRect(17, 17, w - 34, h - 34);
-    g.font = '900 74px "Arial Black", sans-serif';
+    g.font = '72px "Racing Sans One", "Arial Black", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 10; g.strokeStyle = '#1d1440';
+    g.lineWidth = 10; g.strokeStyle = '#142e2c';
     g.strokeText('?', w / 2, h / 2 + 4);
-    g.fillStyle = '#ffffff'; g.fillText('?', w / 2, h / 2 + 4);
+    g.fillStyle = '#14555a'; g.fillText('?', w / 2, h / 2 + 4);
   });
 }
 
 export function padTexture() {
   const tex = makeCanvas(128, 128, (g, w, h) => {
-    g.fillStyle = '#123a4d'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#3dffc8';
+    g.fillStyle = '#22332f'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#e3a63b';
     for (let i = 0; i < 3; i++) {
       const y = 18 + i * 36;
       g.beginPath();
@@ -240,8 +240,8 @@ export function padTexture() {
 export function signTexture(text, bg) {
   return makeCanvas(512, 128, (g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#1d1440'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
-    g.font = '900 58px "Arial Black", sans-serif';
+    g.strokeStyle = '#142e2c'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+    g.font = '52px "Racing Sans One", "Arial Black", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#ffffff';
     g.fillText(text, w / 2, h / 2 + 2);
@@ -251,8 +251,8 @@ export function signTexture(text, bg) {
 export function plateTexture(text, bg) {
   return makeCanvas(128, 128, (g, w, h) => {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#1d1440'; g.lineWidth = 9; g.strokeRect(5, 5, w - 10, h - 10);
-    g.font = '900 66px "Arial Black", sans-serif';
+    g.strokeStyle = '#142e2c'; g.lineWidth = 9; g.strokeRect(5, 5, w - 10, h - 10);
+    g.font = '62px "Racing Sans One", "Arial Black", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#ffffff'; g.fillText(text, w / 2, h / 2 + 3);
   });

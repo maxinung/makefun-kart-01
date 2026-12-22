@@ -15,7 +15,12 @@ export class HudView {
     this.itemName = el('itemName');
     this.itemBox = el('itemBox');
     this.speedNum = el('speedNum');
+    this.speedFill = el('speedFill');
+    this.speedBar = el('speedBar');
     this.driftFill = el('driftFill');
+    this.driftWrap = el('driftWrap');
+    this.driftTier = el('driftTier');
+    this.lapPips = [...el('lapPips').children];
     this.banner = el('banner');
     this.toast = el('toast');
     this.toastUntil = 0;
@@ -44,7 +49,7 @@ export class HudView {
   // On the results sheet the standings card owns the right side, so the
   // place pill, minimap and meters step aside instead of peeking out.
   setResultsMode(on) {
-    for (const id of ['posBox', 'minimap', 'speedBox', 'driftWrap']) {
+    for (const id of ['posBox', 'mapWrap', 'speedBox', 'driftWrap']) {
       document.getElementById(id).style.visibility = on ? 'hidden' : 'visible';
     }
   }
@@ -61,18 +66,24 @@ export class HudView {
     this.lapNum.textContent = lap + '/' + TOTAL_LAPS;
     this.posNum.textContent = ordinal(player.place);
     this.clock.textContent = formatClock(raceTime);
-    this.speedNum.textContent = String(Math.max(0, Math.round(player.speed * 3.6)));
+    const kmh = Math.max(0, Math.round(player.speed * 3.6));
+    this.speedNum.textContent = String(kmh);
+    this.speedFill.style.width = Math.min(100, kmh / 1.6).toFixed(0) + '%';
+    this.speedBar.classList.toggle('hot', kmh >= 112);
+    this.lapPips.forEach((pip, i) => pip.classList.toggle('on', i < lap));
     if (player.item) {
       this.itemName.textContent = ITEM_INFO[player.item].label;
-      this.itemBox.style.background = ITEM_INFO[player.item].color;
-      this.itemName.style.color = '#ffffff';
+      this.itemBox.style.setProperty('--item', ITEM_INFO[player.item].color);
     } else {
       this.itemName.textContent = '— grab a crate —';
-      this.itemBox.style.background = '#b8f1ff';
-      this.itemName.style.color = '#1d1440';
+      this.itemBox.style.setProperty('--item', '#5c6e58');
     }
     const charge = player.drifting ? Math.min(1, player.driftCharge / 0.9) : 0;
     this.driftFill.style.width = (charge * 100).toFixed(0) + '%';
+    const tier = charge >= 0.94 ? 3 : charge >= 0.5 ? 2 : charge > 0.04 ? 1 : 0;
+    this.driftWrap.className = tier ? 't' + tier : '';
+    this.driftTier.textContent =
+      tier === 3 ? 'MAX BOOST!' : tier === 2 ? 'BOOST READY' : tier === 1 ? 'CHARGING…' : '';
     if (performance.now() / 1000 > this.toastUntil) this.toast.textContent = '';
     this.drawMap(player, racers);
   }
@@ -87,16 +98,18 @@ export class HudView {
       g.stroke();
     };
     g.lineJoin = 'round';
-    g.strokeStyle = '#1d1440'; g.lineWidth = 13;
+    g.strokeStyle = 'rgba(243,234,216,0.92)'; g.lineWidth = 13;
     trace(this.mapPath.loop, true);
-    g.strokeStyle = '#274b63'; g.lineWidth = 8;
+    g.strokeStyle = '#2b2f33'; g.lineWidth = 8;
     trace(this.mapPath.loop, true);
-    g.strokeStyle = '#0e9db8'; g.lineWidth = 5;
+    g.strokeStyle = '#e3a63b'; g.lineWidth = 5;
+    g.setLineDash([7, 5]);
     trace(this.mapPath.chord, false);
+    g.setLineDash([]);
     const [sx, sy] = this.mapPath.loop[0];
     g.fillStyle = '#ffffff';
     g.fillRect(sx - 5, sy - 5, 10, 10);
-    g.strokeStyle = '#1d1440'; g.lineWidth = 2;
+    g.strokeStyle = '#10282a'; g.lineWidth = 2;
     g.strokeRect(sx - 5, sy - 5, 10, 10);
     for (const racer of racers) {
       if (racer === player) continue;
@@ -105,14 +118,14 @@ export class HudView {
       g.arc(x, y, 6, 0, Math.PI * 2);
       g.fillStyle = '#' + racer.color.toString(16).padStart(6, '0');
       g.fill();
-      g.strokeStyle = '#1d1440'; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = 'rgba(243,234,216,0.9)'; g.lineWidth = 2; g.stroke();
     }
     const [px, py] = this.mapPath.project(player.x, player.z);
     g.beginPath();
     g.arc(px, py, 9, 0, Math.PI * 2);
-    g.fillStyle = '#ff5d8f'; g.fill();
+    g.fillStyle = '#e4573d'; g.fill();
     g.strokeStyle = '#ffffff'; g.lineWidth = 3.5; g.stroke();
-    g.strokeStyle = '#1d1440'; g.lineWidth = 1.6;
+    g.strokeStyle = 'rgba(243,234,216,0.55)'; g.lineWidth = 1.6;
     g.beginPath(); g.arc(px, py, 11, 0, Math.PI * 2); g.stroke();
   }
 }

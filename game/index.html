@@ -11,28 +11,56 @@
 <canvas id="gl"></canvas>
 
 <div id="hud" class="hidden">
-  <div id="lapBox" class="panel"><span class="tiny">LAP</span><span id="lapNum">1/3</span></div>
-  <div id="posBox" class="panel"><span id="posNum">8th</span><span class="tiny">OF 8</span><span id="clock">0:00.0</span></div>
-  <div id="itemBox" class="panel"><span class="tiny">ITEM · E</span><span id="itemName">—</span></div>
-  <div id="speedBox" class="panel"><span id="speedNum">0</span><span class="tiny">km/h</span></div>
-  <canvas id="minimap" width="190" height="190"></canvas>
-  <div id="driftWrap"><div id="driftFill"></div><span>DRIFT BOOST</span></div>
+  <div id="lapBox" class="panel">
+    <div class="panelMain">
+      <span class="tiny">LAP</span>
+      <span id="lapNum">1/3</span>
+    </div>
+    <div id="lapPips"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div id="posBox" class="panel">
+    <span id="posNum">8th</span>
+    <div class="posSide">
+      <span class="tiny">OF 8</span>
+      <span id="clock">0:00.0</span>
+    </div>
+  </div>
+  <div id="itemBox" class="panel">
+    <span id="itemGem"></span>
+    <div class="panelMain">
+      <span class="tiny">ITEM · PRESS E</span>
+      <span id="itemName">— grab a crate —</span>
+    </div>
+  </div>
+  <div id="speedBox" class="panel">
+    <div class="speedRow"><span id="speedNum">0</span><span class="tiny">KM/H</span></div>
+    <div id="speedBar"><div id="speedFill"></div><div class="segMask"></div></div>
+  </div>
+  <div id="mapWrap" class="panel">
+    <span class="tiny mapLabel">FIZZWORKS CIRCUIT</span>
+    <canvas id="minimap" width="190" height="190"></canvas>
+  </div>
+  <div id="driftWrap">
+    <div class="driftHead"><span>DRIFT BOOST</span><span id="driftTier"></span></div>
+    <div id="driftBar"><div id="driftFill"></div><div class="segMask"></div></div>
+  </div>
   <div id="banner"></div>
   <div id="toast"></div>
 </div>
 
 <div id="menu">
   <div id="menuCard">
-    <div id="kicker">FIZZWORKS SODA PLANT PRESENTS</div>
-    <h1>POP!<br>GRAND PRIX</h1>
+    <div class="checkerStrip"></div>
+    <div id="kicker">FIZZWORKS SODA PLANT · EST. 1962</div>
+    <h1><span class="pop">POP!</span><br>GRAND PRIX</h1>
     <p id="tagline">Eight karts. Three laps around the bottling plant.
       Drift the bends, grab a crate, and mind the syrup.</p>
     <button id="startBtn" type="button">START RACE</button>
     <div id="howto">
-      <div><b>W / ↑</b> accelerate &nbsp; <b>S / ↓</b> brake</div>
-      <div><b>A D / ← →</b> steer &nbsp; <b>SHIFT</b> drift (release = boost)</div>
-      <div><b>E</b> use item &nbsp; <b>R</b> respawn &nbsp; <b>P</b> pause &nbsp; <b>M</b> mute</div>
-      <div>Crates hand stronger items to karts running at the back.
+      <div><b>W / ↑</b> accelerate &nbsp; <b>S / ↓</b> brake &nbsp; <b>A D / ← →</b> steer</div>
+      <div><b>SHIFT</b> drift, release for boost &nbsp; <b>E</b> use item</div>
+      <div><b>R</b> respawn &nbsp; <b>P</b> pause &nbsp; <b>M</b> mute</div>
+      <div class="tip">Crates hand stronger items to karts running at the back.
         A conveyor shortcut hides inside the east hairpin — risky, quick.</div>
     </div>
   </div>
@@ -40,6 +68,8 @@
 
 <div id="results" class="hidden">
   <div id="resultCard">
+    <div class="checkerStrip"></div>
+    <div id="resultKicker">FIZZWORKS SODA PLANT · FINAL STANDINGS</div>
     <div id="resultTitle">FINISH!</div>
     <ol id="standings"></ol>
     <button id="againBtn" type="button">RACE AGAIN</button>

@@ -8,19 +8,19 @@ import { headingToward } from './kart-physics.js';
 import { clamp, wrapAngle } from './seeded-random.js';
 
 export const RIVAL_DEFS = [
-  { name: 'FIZZO', color: 0x0e9db8, accent: 0xffc21c, plate: 'F',
+  { name: 'FIZZO', color: 0x0e4f4a, accent: 0xc9932f, plate: 'F',
     ai: { pace: 32.6, line: -1.8, nerve: 0.9, shortcutFan: true, driftFan: true } },
-  { name: 'LEMMY', color: 0xf5b800, accent: 0xe63b7a, plate: 'L',
+  { name: 'LEMMY', color: 0xa9781f, accent: 0x9e3324, plate: 'L',
     ai: { pace: 31.8, line: 2.2, nerve: 0.75, shortcutFan: false, driftFan: true } },
-  { name: 'GRAPE', color: 0x7c3aed, accent: 0x12c98f, plate: 'G',
+  { name: 'GRAPE', color: 0x4c2f57, accent: 0x356b45, plate: 'G',
     ai: { pace: 32.2, line: 0.6, nerve: 0.82, shortcutFan: true, driftFan: false } },
-  { name: 'COLA-9', color: 0x8a5a3b, accent: 0xff4769, plate: '9',
+  { name: 'COLA-9', color: 0x553118, accent: 0x93313f, plate: '9',
     ai: { pace: 31.2, line: -2.8, nerve: 0.68, shortcutFan: false, driftFan: false } },
-  { name: 'MINTY', color: 0x0bbf8a, accent: 0x5e35c9, plate: 'M',
+  { name: 'MINTY', color: 0x27543a, accent: 0x4c2f57, plate: 'M',
     ai: { pace: 32.9, line: 1.4, nerve: 0.94, shortcutFan: false, driftFan: true } },
-  { name: 'BERRY', color: 0xd81f4e, accent: 0xffffff, plate: 'B',
+  { name: 'BERRY', color: 0x73262f, accent: 0xf3ead8, plate: 'B',
     ai: { pace: 31.5, line: -0.8, nerve: 0.72, shortcutFan: true, driftFan: false } },
-  { name: 'TANGY', color: 0xf07600, accent: 0x0e9db8, plate: 'T',
+  { name: 'TANGY', color: 0x96491f, accent: 0x14665f, plate: 'T',
     ai: { pace: 30.8, line: 3.0, nerve: 0.62, shortcutFan: false, driftFan: true } },
 ];
 

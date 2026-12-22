@@ -4,7 +4,7 @@
 ![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/maxinung/kart-01/rank.svg)
 ![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/maxinung/kart-01/reward.svg)
 
-A candy-bright 3D kart racer set inside a giant soda bottling plant.
+A refined soda-diner 3D kart racer (deep teal, cream, coral and amber) set inside a giant soda bottling plant.
 Eight karts, three laps, drift-boost cornering, item crates that favour
 whoever is losing, fizz boost pads, and a narrow conveyor shortcut
 through the east wiggle for drivers feeling brave.
@@ -14,7 +14,9 @@ through the east wiggle for drivers feeling brave.
 Serve the `game/` folder with any static file server and open it in a
 desktop browser. Everything runs locally; the game makes no network
 requests and every model, texture, sound and tune is generated in code
-(three.js is vendored under `game/vendor/`).
+(three.js is vendored under `game/vendor/`; the Racing Sans One and
+Barlow Condensed typefaces are vendored under `game/fonts/` with their
+SIL Open Font Licenses).
 
 - **W / ↑** accelerate, **S / ↓** brake and reverse
 - **A D / ← →** steer

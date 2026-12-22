@@ -28,12 +28,14 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
 if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 0.94;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x9fdcef, 150, 420);
+scene.fog = new THREE.Fog(0xd6dcc8, 160, 440);
 const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 1200);
 
+await Promise.race([document.fonts.load('52px "Racing Sans One"'),
+  new Promise((r) => setTimeout(r, 900))]).catch(() => {});
 buildGradientSky(scene);
 const sunLight = installLighting(scene);
 
@@ -61,7 +63,7 @@ const items = new ItemSystem(scene, random, {
   },
   onHit(victim, source, shielded) {
     particles.burst(victim.x, 1.6, victim.z,
-      shielded ? [0x7fe3f2, 0xffffff] : CONFETTI, 22, 7, 0.85, 1);
+      shielded ? [0xa8c8c4, 0xffffff] : CONFETTI, 22, 7, 0.85, 1);
     if (victim.isPlayer) {
       sound[shielded ? 'shieldUp' : 'spin']();
       hud.showToast(shielded ? 'SHIELD SAVED YOU!' : 'SPUN OUT!', 1.6);
@@ -71,7 +73,7 @@ const items = new ItemSystem(scene, random, {
     }
   },
   onSplat(racer) {
-    particles.burst(racer.x, 0.7, racer.z, [0x9b5de5, 0xd8b4fe], 14, 4, 0.6, 0.9);
+    particles.burst(racer.x, 0.7, racer.z, [0x6e4a7e, 0xb9a3c7], 14, 4, 0.6, 0.9);
     if (racer.isPlayer) { sound.splat(); hud.showToast('STUCK IN SYRUP!', 1.4); }
   },
 });
@@ -130,7 +132,7 @@ function syncKartMesh(racer, dt, time) {
   // white, then gold, then hot pink for the full three-tier charge.
   if (racer.drifting && Math.abs(racer.speed) > 10 && Math.random() < 0.85) {
     const back = { x: racer.x - Math.sin(racer.heading) * 1.6, z: racer.z - Math.cos(racer.heading) * 1.6 };
-    const tier = racer.driftCharge > 0.85 ? 0xff5d8f : racer.driftCharge > 0.45 ? 0xffe14d : 0xffffff;
+    const tier = racer.driftCharge > 0.85 ? 0xe4573d : racer.driftCharge > 0.45 ? 0xe3a63b : 0x7fb5ad;
     particles.spawn(back.x, 0.42, back.z, {
       vx: (Math.random() - 0.5) * 2.2, vy: 1.3 + Math.random() * 1.4,
       vz: (Math.random() - 0.5) * 2.2, life: 0.6, size: 0.8, grow: 1.9, color: tier,
@@ -154,7 +156,7 @@ function syncKartMesh(racer, dt, time) {
       racer.z - Math.cos(racer.heading) * 2.9 - Math.sin(racer.heading) * sideJitter,
       { vx: -Math.sin(racer.heading) * 9, vy: 0.5, vz: -Math.cos(racer.heading) * 9,
         life: 0.38, size: 0.62, grow: 1.2,
-        color: Math.random() < 0.55 ? 0x3dffc8 : 0xfff3a6 },
+        color: Math.random() < 0.55 ? 0x5fa88a : 0xf0d9a8 },
     );
   }
 }
@@ -305,7 +307,7 @@ function stageShot(name) {
         0.45 + i * 0.045,
         player.z - Math.cos(player.heading) * back + (Math.random() - 0.5) * 1.5,
         { vx: 0, vy: 0.7, vz: 0, life: 1.6, size: 0.55 + i * 0.035,
-          color: i % 3 ? 0xffffff : 0xff5d8f },
+          color: i % 3 ? 0xffffff : 0xe4573d },
       );
     }
     hud.showToast('DRIFT BOOST READY!', 99);

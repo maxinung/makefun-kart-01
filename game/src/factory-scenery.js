@@ -10,12 +10,12 @@ import {
 } from './materials-and-light.js';
 
 const THREE = window.THREE;
-const INK = 0x1d1440;
+const INK = 0x142e2c;
 const FLAVOURS = [
-  ['POP!', '#ff5d8f', '#e63b7a'], ['FIZZ', '#22c8e5', '#0e7d94'],
-  ['LEMMY', '#ffe14d', '#e0a800'], ['GRAPE', '#9b5de5', '#6d28b8'],
-  ['MINT', '#3dffc8', '#0aa87e'], ['BERRY', '#ff4769', '#b81f45'],
-  ['TANG', '#ff9f1c', '#d96f00'], ['COLA', '#8a5a3b', '#5d3a22'],
+  ['POP!', '#e4573d', '#d94f30'], ['FIZZ', '#2e8b8b', '#14555a'],
+  ['LEMMY', '#e3a63b', '#c98f2e'], ['GRAPE', '#6e4a7e', '#4e3560'],
+  ['MINT', '#5fa88a', '#3e7c4f'], ['BERRY', '#c94a4a', '#8e3340'],
+  ['TANG', '#d97e36', '#b45f28'], ['COLA', '#7a4a2e', '#54331f'],
 ];
 
 function lambert(color) { return glossyPaint(color, { roughness: 0.38 }); }
@@ -47,7 +47,7 @@ function bottleTower(flavour, height) {
   neck.position.y = height * 0.88;
   const cap = new THREE.Mesh(
     new THREE.CylinderGeometry(1.45, 1.45, height * 0.07, 24),
-    brushedMetal(0xffc21c, { roughness: 0.3 }),
+    brushedMetal(0xd99a3d, { roughness: 0.3 }),
   );
   cap.position.y = height * 0.97;
   for (const part of [glass, shoulder, neck, cap]) {
@@ -64,7 +64,7 @@ function bottleTower(flavour, height) {
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2;
     group.add(solid(new THREE.BoxGeometry(0.22, height * 0.07, 0.22),
-      brushedMetal(0xe0a800, { roughness: 0.35 }),
+      brushedMetal(0xc98f2e, { roughness: 0.35 }),
       Math.cos(a) * 1.48, height * 0.97, Math.sin(a) * 1.48));
   }
   return group;
@@ -79,16 +79,16 @@ function fizzTank(color, height) {
   body.position.y = height / 2;
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(5.2, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2),
-    glossyPaint(0xfff7e6, { roughness: 0.3 }),
+    glossyPaint(0xf3ead8, { roughness: 0.3 }),
   );
   dome.position.y = height;
   const stripe = new THREE.Mesh(
-    new THREE.CylinderGeometry(5.35, 5.35, 1.6, 28), glossyPaint(0xe63b7a),
+    new THREE.CylinderGeometry(5.35, 5.35, 1.6, 28), glossyPaint(0xd94f30),
   );
   stripe.position.y = height * 0.62;
   const pipe = new THREE.Mesh(
     new THREE.TorusGeometry(3.4, 0.55, 12, 22, Math.PI),
-    brushedMetal(0x22c8e5, { roughness: 0.3 }),
+    brushedMetal(0x2e8b8b, { roughness: 0.3 }),
   );
   pipe.position.set(5.2, height * 0.8, 0);
   pipe.rotation.z = Math.PI;
@@ -106,15 +106,15 @@ function fizzTank(color, height) {
     }
   }
   const gauge = solid(new THREE.CylinderGeometry(0.85, 0.85, 0.3, 18),
-    glossyPaint(0xfff7e6, { roughness: 0.35 }), 0, height * 0.45, 5.25);
+    glossyPaint(0xf3ead8, { roughness: 0.35 }), 0, height * 0.45, 5.25);
   gauge.rotation.x = Math.PI / 2;
   group.add(gauge);
   const needle = solid(new THREE.BoxGeometry(0.12, 0.68, 0.1),
-    glowingTrim(0xff4769, 0.6), 0.18, height * 0.45 + 0.14, 5.46);
+    glowingTrim(0xc94a4a, 0.6), 0.18, height * 0.45 + 0.14, 5.46);
   needle.rotation.z = -0.7;
   group.add(needle);
   const valve = solid(new THREE.TorusGeometry(0.8, 0.14, 8, 18),
-    glossyPaint(0xff4769), 5.6, height * 0.34, 0);
+    glossyPaint(0xc94a4a), 5.6, height * 0.34, 0);
   valve.rotation.y = Math.PI / 2;
   group.add(valve);
   group.add(solid(new THREE.CylinderGeometry(5.9, 6.4, 1.0, 28),
@@ -124,7 +124,7 @@ function fizzTank(color, height) {
 
 function crateStack(random) {
   const group = new THREE.Group();
-  const colors = [0xff5d8f, 0x22c8e5, 0xffe14d, 0x9b5de5, 0x3dffc8];
+  const colors = [0xe4573d, 0x2e8b8b, 0xe3a63b, 0x6e4a7e, 0x5fa88a];
   const levels = 2 + Math.floor(random() * 3);
   for (let i = 0; i < levels; i++) {
     const size = 3.4 - i * 0.35;
@@ -146,7 +146,7 @@ function crateStack(random) {
 function cloudPuff(random) {
   const group = new THREE.Group();
   const litMat = matteSurface(0xffffff, { roughness: 1, flatShading: true });
-  const shadeMat = matteSurface(0xc4d8ea, { roughness: 1, flatShading: true });
+  const shadeMat = matteSurface(0xc9d2c8, { roughness: 1, flatShading: true });
   const blobs = 5 + Math.floor(random() * 3);
   for (let i = 0; i < blobs; i++) {
     const r = 3.2 + random() * 3.6;
@@ -164,7 +164,7 @@ function cloudPuff(random) {
 
 function bunting(from, to, sag) {
   const group = new THREE.Group();
-  const colors = [0xff5d8f, 0xffe14d, 0x22c8e5, 0x3dffc8, 0x9b5de5];
+  const colors = [0xe4573d, 0xe3a63b, 0x2e8b8b, 0x5fa88a, 0x6e4a7e];
   const flags = 14;
   for (let i = 0; i <= flags; i++) {
     const t = i / flags;
@@ -187,7 +187,7 @@ function bunting(from, to, sag) {
 // Bottling-hall skyline ringing the plant: windowed wall blocks at
 // three depths so every camera angle has a parallax backdrop.
 function buildBackdrop(scene, random) {
-  const tints = ['#1d6a94', '#5e35c9', '#0a6b58', '#a83268', '#22498c'];
+  const tints = ['#3e6668', '#55687a', '#71836b', '#9c5b4f', '#c2a878'];
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * Math.PI * 2 + random() * 0.08;
     const radius = 222 + (i % 3) * 24 + random() * 8;
@@ -213,7 +213,7 @@ function buildBackdrop(scene, random) {
         wall.position.x, height + 10, wall.position.z);
       scene.add(stack);
       const stackBand = solid(new THREE.CylinderGeometry(2.45, 2.45, 3, 14),
-        glossyPaint(0xff4769), wall.position.x, height + 17.5, wall.position.z);
+        glossyPaint(0xc94a4a), wall.position.x, height + 17.5, wall.position.z);
       scene.add(stackBand);
     }
   }
@@ -238,7 +238,7 @@ function pipeArch(s, color) {
     group.add(flange);
   }
   const valve = solid(new THREE.TorusGeometry(1.15, 0.2, 8, 20),
-    glossyPaint(0xff4769), 0, 12.6, 0);
+    glossyPaint(0xc94a4a), 0, 12.6, 0);
   group.add(valve);
   group.position.set(at.x, 0, at.z);
   group.rotation.y = Math.atan2(-at.nz, at.nx);
@@ -267,7 +267,7 @@ function elevatedConveyor() {
       brushedMetal(0x5d7d90), 0, 7.9, z));
   }
   const riders = [];
-  const riderColors = [0xff5d8f, 0x22c8e5, 0xffe14d, 0x9b5de5, 0x3dffc8, 0xff9f1c];
+  const riderColors = [0xe4573d, 0x2e8b8b, 0xe3a63b, 0x6e4a7e, 0x5fa88a, 0xd97e36];
   for (let i = 0; i < 7; i++) {
     const crate = solid(new THREE.BoxGeometry(2.6, 2.2, 2.6),
       glossyPaint(riderColors[i % riderColors.length], { roughness: 0.45 }),
@@ -290,18 +290,18 @@ function bottleCapSign() {
     brushedMetal(0x5d7d90), 0, 8.5, 0));
   const cap = new THREE.Group();
   const disc = solid(new THREE.CylinderGeometry(6.4, 6.4, 1.1, 36),
-    brushedMetal(0xffc21c, { roughness: 0.28 }), 0, 0, 0);
+    brushedMetal(0xd99a3d, { roughness: 0.28 }), 0, 0, 0);
   disc.rotation.x = Math.PI / 2;
   cap.add(disc);
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2;
     cap.add(solid(new THREE.BoxGeometry(0.7, 1.15, 1.2),
-      brushedMetal(0xe0a800, { roughness: 0.35 }),
+      brushedMetal(0xc98f2e, { roughness: 0.35 }),
       Math.cos(a) * 6.45, Math.sin(a) * 6.45, 0));
   }
   const face = new THREE.Mesh(
     new THREE.CircleGeometry(5.5, 36),
-    glossyPaint(0xffffff, { map: signTexture('POP!', '#e63b7a'), roughness: 0.4 }),
+    glossyPaint(0xffffff, { map: signTexture('POP!', '#d94f30'), roughness: 0.4 }),
   );
   face.position.z = 0.62;
   cap.add(face);
@@ -338,7 +338,7 @@ export function buildScenery(scene) {
     tryPlace(() => bottleTower(FLAVOURS[i % FLAVOURS.length], 26 + (i % 4) * 6), x, z, 17);
   });
   const tankSpots = [[-72, -118], [118, -104], [128, 44], [-104, 112], [44, 118], [-58, 6], [52, -52]];
-  const tankColors = [0xb8f1ff, 0xffd1e8, 0xd9f99d, 0xffe9a8];
+  const tankColors = [0xcfd8cc, 0xd8c4b2, 0xb9c4ae, 0xe3d3ae];
   tankSpots.forEach(([x, z], i) => {
     tryPlace(() => fizzTank(tankColors[i % tankColors.length], 15 + (i % 3) * 4), x, z, 19);
   });
@@ -352,7 +352,7 @@ export function buildScenery(scene) {
   const billboard = new THREE.Group();
   const board = new THREE.Mesh(
     new THREE.BoxGeometry(24, 6, 0.6),
-    glossyPaint(0xffffff, { map: signTexture('FIZZWORKS', '#7c4dff'), roughness: 0.45 }),
+    glossyPaint(0xffffff, { map: signTexture('FIZZWORKS', '#14555a'), roughness: 0.45 }),
   );
   board.position.y = 11;
   board.castShadow = true;
@@ -369,9 +369,9 @@ export function buildScenery(scene) {
   // Layered depth: hall skyline, pipe arches over the road, a working
   // elevated conveyor and the rotating bottle-cap landmark.
   buildBackdrop(scene, random);
-  scene.add(pipeArch(TRACK_LENGTH * 0.17, 0x22c8e5));
-  scene.add(pipeArch(TRACK_LENGTH * 0.44, 0xff5d8f));
-  scene.add(pipeArch(TRACK_LENGTH * 0.71, 0xffb020));
+  scene.add(pipeArch(TRACK_LENGTH * 0.17, 0x2e8b8b));
+  scene.add(pipeArch(TRACK_LENGTH * 0.44, 0xe4573d));
+  scene.add(pipeArch(TRACK_LENGTH * 0.71, 0xd99a3d));
   const conveyor = elevatedConveyor();
   conveyor.group.position.set(-30, 0, 20);
   conveyor.group.rotation.y = 0.48;
@@ -381,7 +381,7 @@ export function buildScenery(scene) {
   scene.add(capSign.group);
   const driftBoard = new THREE.Group();
   const driftFace = solid(new THREE.BoxGeometry(20, 5.2, 0.6),
-    glossyPaint(0xffffff, { map: signTexture('DRIFT!', '#0e9db8'), roughness: 0.45 }),
+    glossyPaint(0xffffff, { map: signTexture('DRIFT!', '#177e7a'), roughness: 0.45 }),
     0, 9.5, 0);
   driftBoard.add(driftFace);
   for (const dx of [-9, 9]) {
@@ -410,7 +410,7 @@ export function buildScenery(scene) {
   const postMat = lambert(0xffffff);
   const ring = new THREE.InstancedMesh(postGeo, postMat, 72);
   const dummy = new THREE.Object3D();
-  const pink = new THREE.Color(0xff5d8f), teal = new THREE.Color(0x22c8e5);
+  const pink = new THREE.Color(0xe4573d), teal = new THREE.Color(0x2e8b8b);
   for (let i = 0; i < 72; i++) {
     const a = i / 72 * Math.PI * 2;
     dummy.position.set(Math.cos(a) * 168, 3.5, Math.sin(a) * 168);
