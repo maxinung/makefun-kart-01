@@ -30,6 +30,7 @@ exactly once; the bubble eats the hit instead.
 
 - `game/src/track-shape.js` — circuit geometry and lap maths
 - `game/src/track-mesh.js`, `factory-scenery.js`, `canvas-textures.js` — the plant
+- `game/src/materials-and-light.js` — lacquer/metal/glass finishes, layered daylight
 - `game/src/kart-model.js`, `kart-physics.js`, `rival-driver.js` — karts and driving
 - `game/src/item-system.js`, `race-director.js`, `hud-view.js` — race rules and HUD
 - `game/src/sound-synth.js`, `visual-effects.js`, `keyboard-input.js` — feel

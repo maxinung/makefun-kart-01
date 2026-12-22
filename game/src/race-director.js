@@ -5,7 +5,7 @@ import { makeRacer, stepKart, applyBoost, respawn } from './kart-physics.js';
 import { RIVAL_DEFS, rivalDrive, rivalWantsItem } from './rival-driver.js';
 
 export const PLAYER_DEF = {
-  name: 'YOU', color: 0xff5d8f, accent: 0x22c8e5, plate: '★', isPlayer: true,
+  name: 'YOU', color: 0xe63b7a, accent: 0x0e9db8, plate: '★', isPlayer: true,
 };
 
 export class RaceDirector {

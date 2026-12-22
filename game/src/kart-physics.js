@@ -1,7 +1,9 @@
 // Arcade kart motion: grippy velocity with a deliberate drift state.
 // Holding drift through a bend banks charge; letting go spends it as
 // a boost whose strength matches how long the slide lasted.
-import { locate, pointAt, TRACK_LENGTH, LOOP_SAMPLE_COUNT } from './track-shape.js';
+import {
+  locate, pointAt, TRACK_LENGTH, LOOP_SAMPLE_COUNT, ROAD_HALF,
+} from './track-shape.js';
 import { clamp, wrapAngle } from './seeded-random.js';
 
 export const BASE_TOP_SPEED = 33;
@@ -77,6 +79,12 @@ export function stepKart(racer, drive, dt, events) {
   if (racer.spinTime > 0) {
     racer.spinTime -= dt;
     racer.spinAngle += dt * (Math.PI * 2 / 1.15);
+    // One full spin, then a grace window: a second hit cannot chain.
+    if (racer.spinTime <= 0) {
+      racer.spinTime = 0;
+      racer.spinAngle = 0;
+      racer.ghostTime = Math.max(racer.ghostTime, 1.1);
+    }
     racer.vx *= Math.pow(0.12, dt);
     racer.vz *= Math.pow(0.12, dt);
     racer.x += racer.vx * dt;
@@ -165,10 +173,27 @@ export function stepKart(racer, drive, dt, events) {
     racer.vz *= cap / speedNow;
   }
 
+  // The conveyor belt hauls karts along: quicker, but the syrup slick
+  // and narrow walls make the shortcut a gamble, not a gift.
+  if (racer.onShortcut && forwardSpeed > 4) {
+    racer.vx += nf.x * 17 * dt;
+    racer.vz += nf.z * 17 * dt;
+  }
+
   racer.x += racer.vx * dt;
   racer.z += racer.vz * dt;
   collideWithRails(racer, events);
   updateProgress(racer);
+
+  // Riding the kerb rumbles and scrubs a little speed: the fast line
+  // clips the apex, it does not live on the paint.
+  racer.onKerb = !racer.onShortcut &&
+    Math.abs(racer.lateral) > ROAD_HALF - 1.35 && Math.abs(forwardSpeed) > 12;
+  if (racer.onKerb) {
+    racer.vx *= Math.exp(-0.5 * dt);
+    racer.vz *= Math.exp(-0.5 * dt);
+    events.kerb = true;
+  }
 }
 
 function collideWithRails(racer, events) {

@@ -11,6 +11,7 @@ import { SoundSynth } from './sound-synth.js';
 import { ParticlePool, CONFETTI } from './visual-effects.js';
 import { pointAt, shortcutPointAt, TRACK_LENGTH, TOTAL_LAPS } from './track-shape.js';
 import { makeRandom, clamp, formatClock, ordinal, wrapAngle } from './seeded-random.js';
+import { installLighting, buildGradientSky } from './materials-and-light.js';
 
 const THREE = window.THREE;
 const params = new URLSearchParams(location.search);
@@ -21,59 +22,23 @@ const shot = params.get('shot');
 const renderer = new THREE.WebGLRenderer({
   canvas: document.getElementById('gl'), antialias: true,
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xaee9f5, 190, 430);
-const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 900);
+scene.fog = new THREE.Fog(0x9fdcef, 150, 420);
+const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 1200);
 
-function buildSky() {
-  const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(620, 24, 14),
-    new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, fog: false,
-      vertexShader: 'varying vec3 vP; void main(){ vP = position;' +
-        ' gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying vec3 vP;' +
-        'void main(){ float h = clamp(normalize(vP).y, -0.08, 1.0);' +
-        ' vec3 low = vec3(0.98, 0.90, 0.78); vec3 mid = vec3(0.55, 0.90, 0.97);' +
-        ' vec3 top = vec3(0.16, 0.62, 0.94);' +
-        ' vec3 c = mix(low, mid, smoothstep(0.0, 0.24, h));' +
-        ' c = mix(c, top, smoothstep(0.22, 0.75, h));' +
-        ' gl_FragColor = vec4(c, 1.0); }',
-    }),
-  );
-  scene.add(sky);
-  const sun = new THREE.Mesh(
-    new THREE.CircleGeometry(34, 32),
-    new THREE.MeshBasicMaterial({ color: 0xfff3a6, fog: false }),
-  );
-  sun.position.set(-330, 300, -430);
-  sun.lookAt(0, 0, 0);
-  scene.add(sun);
-}
-buildSky();
+buildGradientSky(scene);
+const sunLight = installLighting(scene);
 
-const hemi = new THREE.HemisphereLight(0xd8f6ff, 0xffd9a8, 0.8);
-scene.add(hemi);
-const sunLight = new THREE.DirectionalLight(0xffffff, 1.55);
-sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(1024, 1024);
-sunLight.shadow.camera.left = -85;
-sunLight.shadow.camera.right = 85;
-sunLight.shadow.camera.top = 85;
-sunLight.shadow.camera.bottom = -85;
-sunLight.shadow.camera.far = 320;
-sunLight.shadow.bias = -0.0006;
-scene.add(sunLight, sunLight.target);
-
-const { pads } = buildTrack(scene);
-const { clouds } = buildScenery(scene);
+const { pads, beltTexture } = buildTrack(scene);
+const { clouds, animated } = buildScenery(scene);
 const particles = new ParticlePool(scene);
 const hud = new HudView();
 const input = new Input();
@@ -161,21 +126,35 @@ function syncKartMesh(racer, dt, time) {
   mesh.driver.rotation.z = racer.steerVisual * 0.16;
   mesh.driver.position.y = Math.sin(time * 9 + racer.slot * 2) * 0.03;
 
-  // Tyre smoke while drifting, sparkle trail while boosting.
-  if (racer.drifting && Math.abs(racer.speed) > 10 && Math.random() < 0.75) {
-    const back = { x: racer.x - Math.sin(racer.heading) * 1.5, z: racer.z - Math.cos(racer.heading) * 1.5 };
+  // Tyre smoke while drifting, tinted by the boost tier being banked:
+  // white, then gold, then hot pink for the full three-tier charge.
+  if (racer.drifting && Math.abs(racer.speed) > 10 && Math.random() < 0.85) {
+    const back = { x: racer.x - Math.sin(racer.heading) * 1.6, z: racer.z - Math.cos(racer.heading) * 1.6 };
     const tier = racer.driftCharge > 0.85 ? 0xff5d8f : racer.driftCharge > 0.45 ? 0xffe14d : 0xffffff;
-    particles.spawn(back.x, 0.45, back.z, {
-      vx: (Math.random() - 0.5) * 2.4, vy: 1.6 + Math.random() * 1.6,
-      vz: (Math.random() - 0.5) * 2.4, life: 0.65, size: 1.15, grow: 2.4, color: tier,
+    particles.spawn(back.x, 0.42, back.z, {
+      vx: (Math.random() - 0.5) * 2.2, vy: 1.3 + Math.random() * 1.4,
+      vz: (Math.random() - 0.5) * 2.2, life: 0.6, size: 0.8, grow: 1.9, color: tier,
     });
   }
-  if (boosting && Math.random() < 0.8) {
+  // Kerb dust: pale grit kicked up while riding the painted edge.
+  if (racer.onKerb && Math.random() < 0.6) {
     particles.spawn(
-      racer.x - Math.sin(racer.heading) * 2.6, 0.75,
-      racer.z - Math.cos(racer.heading) * 2.6,
-      { vx: -Math.sin(racer.heading) * 6, vy: 0.6, vz: -Math.cos(racer.heading) * 6,
-        life: 0.4, size: 0.85, color: Math.random() < 0.5 ? 0x3dffc8 : 0xffffff },
+      racer.x - Math.sin(racer.heading) * 1.4, 0.35,
+      racer.z - Math.cos(racer.heading) * 1.4,
+      { vx: (Math.random() - 0.5) * 3, vy: 1 + Math.random(),
+        vz: (Math.random() - 0.5) * 3, life: 0.45, size: 0.55,
+        grow: 1.4, color: 0xf2d492 },
+    );
+  }
+  if (boosting && Math.random() < 0.9) {
+    const sideJitter = (Math.random() - 0.5) * 1.3;
+    particles.spawn(
+      racer.x - Math.sin(racer.heading) * 2.9 + Math.cos(racer.heading) * sideJitter,
+      0.72,
+      racer.z - Math.cos(racer.heading) * 2.9 - Math.sin(racer.heading) * sideJitter,
+      { vx: -Math.sin(racer.heading) * 9, vy: 0.5, vz: -Math.cos(racer.heading) * 9,
+        life: 0.38, size: 0.62, grow: 1.2,
+        color: Math.random() < 0.55 ? 0x3dffc8 : 0xfff3a6 },
     );
   }
 }
@@ -183,21 +162,25 @@ function syncKartMesh(racer, dt, time) {
 function chaseCamera(dt, wide = 1) {
   const player = director.player;
   const diff = wrapAngle(player.heading - camHeading);
-  camHeading += diff * Math.min(1, dt * 3.4);
-  const back = 11.5 * wide, up = 5.3 * wide;
+  camHeading += diff * Math.min(1, dt * 3.6);
+  // Low, close chase: the kart fills the lower frame and the plant
+  // towers over it; steering swings the camera a touch wide.
+  const back = 10.4 * wide, up = 4.15 * wide;
+  const sway = -player.steerVisual * 1.15;
   const desired = new THREE.Vector3(
-    player.x - Math.sin(camHeading) * back,
+    player.x - Math.sin(camHeading) * back + Math.cos(camHeading) * sway,
     up,
-    player.z - Math.cos(camHeading) * back,
+    player.z - Math.cos(camHeading) * back - Math.sin(camHeading) * sway,
   );
   camPos.lerp(desired, Math.min(1, dt * 5.5));
   camera.position.copy(camPos);
   camTarget.set(
-    player.x + Math.sin(camHeading) * 10, 1.7,
-    player.z + Math.cos(camHeading) * 10,
+    player.x + Math.sin(camHeading) * 12, 1.55,
+    player.z + Math.cos(camHeading) * 12,
   );
   camera.lookAt(camTarget);
-  const targetFov = 62 + (player.boostTime > 0 ? 9 : 0) + clamp(player.speed - 26, 0, 14) * 0.35;
+  const targetFov = 62 + (player.boostTime > 0 ? 11 : 0) +
+    clamp(player.speed - 26, 0, 16) * 0.4;
   camFov += (targetFov - camFov) * Math.min(1, dt * 4);
   if (Math.abs(camera.fov - camFov) > 0.05) {
     camera.fov = camFov;
@@ -286,10 +269,10 @@ function stageShot(name) {
   if (name === 'grid') {
     director.state = 'countdown';
     hud.showToast('ON YOUR MARKS!', 99);
-    const camAt = pointAt(-46, -12.5);
-    const lookAt = pointAt(15, 0);
-    camera.position.set(camAt.x, 13.5, camAt.z);
-    camera.lookAt(lookAt.x, 1.2, lookAt.z);
+    const camAt = pointAt(-45, -12);
+    const lookAt = pointAt(14, 0.5);
+    camera.position.set(camAt.x, 11.5, camAt.z);
+    camera.lookAt(lookAt.x, 1.4, lookAt.z);
     director.raceTime = 0;
   } else if (name === 'race') {
     director.state = 'racing';
@@ -300,7 +283,7 @@ function stageShot(name) {
     player.yawOffset = 0.5; player.steerVisual = 0.9;
     player.boostTime = 1.4; player.boostPower = 13;
     player.item = 'burst';
-    placeAt(rivals[0], rowS - 4, 2.6, 30, TRACK_LENGTH);
+    placeAt(rivals[0], rowS - 10, 3.7, 30, TRACK_LENGTH);
     placeAt(rivals[1], rowS + 7, -3.4, 29, TRACK_LENGTH);
     placeAt(rivals[2], rowS - 27, 3.2, 30, TRACK_LENGTH);
     placeAt(rivals[3], rowS - 34, -4.2, 28, TRACK_LENGTH);
@@ -315,13 +298,13 @@ function stageShot(name) {
     cap.mesh.position.set(cap.x, 1.3, cap.z);
     const slickAt = pointAt(rowS - 7, 4.7);
     items.dropPuddle(slickAt.x, slickAt.z, rivals[2]);
-    for (let i = 0; i < 26; i++) {
-      const back = 1.6 + i * 0.34;
+    for (let i = 0; i < 20; i++) {
+      const back = 1.8 + i * 0.42;
       particles.spawn(
-        player.x - Math.sin(player.heading) * back + (Math.random() - 0.5) * 1.6,
-        0.5 + i * 0.05,
-        player.z - Math.cos(player.heading) * back + (Math.random() - 0.5) * 1.6,
-        { vx: 0, vy: 0.7, vz: 0, life: 1.6, size: 1.0 + i * 0.05,
+        player.x - Math.sin(player.heading) * back + (Math.random() - 0.5) * 1.5,
+        0.45 + i * 0.045,
+        player.z - Math.cos(player.heading) * back + (Math.random() - 0.5) * 1.5,
+        { vx: 0, vy: 0.7, vz: 0, life: 1.6, size: 0.55 + i * 0.035,
           color: i % 3 ? 0xffffff : 0xff5d8f },
       );
     }
@@ -329,6 +312,8 @@ function stageShot(name) {
     camHeading = player.heading;
     camPos.set(player.x - Math.sin(camHeading) * 12.5, 5.8, player.z - Math.cos(camHeading) * 12.5);
     chaseCamera(1);
+    camera.fov = 73;
+    camera.updateProjectionMatrix();
   } else if (name === 'shortcut') {
     director.state = 'racing';
     director.raceTime = 31.2;
@@ -352,8 +337,8 @@ function stageShot(name) {
     camHeading = player.heading;
     const side = { x: Math.cos(camHeading), z: -Math.sin(camHeading) };
     camera.position.set(
-      player.x - Math.sin(camHeading) * 12 + side.x * 4.5, 6.6,
-      player.z - Math.cos(camHeading) * 12 + side.z * 4.5,
+      player.x - Math.sin(camHeading) * 11.5 + side.x * 5.2, 5.2,
+      player.z - Math.cos(camHeading) * 11.5 + side.z * 5.2,
     );
     const ahead = shortcutPointAt(0.62, 0);
     camera.lookAt(ahead.x, 1.4, ahead.z);
@@ -370,10 +355,10 @@ function stageShot(name) {
     });
     director.updatePlaces();
     hud.showToast('', 0);
-    const camAt = pointAt(30, 13);
-    camera.position.set(camAt.x, 6.5, camAt.z);
-    const lookAt = pointAt(-3, 0);
-    camera.lookAt(lookAt.x, 3.2, lookAt.z);
+    const camAt = pointAt(38, 18);
+    camera.position.set(camAt.x, 8.5, camAt.z);
+    const lookAt = pointAt(1, -1);
+    camera.lookAt(lookAt.x, 3.0, lookAt.z);
     for (let i = 0; i < 4; i++) {
       particles.burst(player.x + (i - 1.5) * 5, 6 + i * 1.4, player.z + (i % 2) * 4,
         CONFETTI, 30, 7, 2.2, 1.05);
@@ -407,6 +392,14 @@ function frame(now) {
     cloud.position.x += dt * 1.1;
     if (cloud.position.x > 210) cloud.position.x = -210;
   }
+  // The plant never stops: belts run, crates ride, the cap sign turns.
+  beltTexture.offset.y -= dt * 1.15;
+  animated.beltTex.offset.y -= dt * 0.55;
+  for (const rider of animated.riders) {
+    rider.position.z += dt * 6.5;
+    if (rider.position.z > 36) rider.position.z -= 73.5;
+  }
+  animated.cap.rotation.y += dt * 0.45;
   const player = director.player;
   if (!shot) {
     if (director.state === 'menu') {

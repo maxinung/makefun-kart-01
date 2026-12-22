@@ -4,6 +4,9 @@ import { pointAt, shortcutPointAt, CRATE_ROWS, CRATE_LATERALS } from './track-sh
 import { crateTexture } from './canvas-textures.js';
 import { applyBoost, spinOut, forwardOf } from './kart-physics.js';
 import { pickWeighted } from './seeded-random.js';
+import {
+  glossyPaint, brushedMetal, glowingTrim,
+} from './materials-and-light.js';
 
 const THREE = window.THREE;
 
@@ -38,12 +41,24 @@ export class ItemSystem {
     const addCrate = (x, z, phase) => {
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(2.15, 2.15, 2.15),
-        new THREE.MeshLambertMaterial({
-          map: tex, emissive: 0x664411, transparent: true, opacity: 0.97,
+        glossyPaint(0xffffff, {
+          map: tex, emissive: 0x8a5a12, emissiveIntensity: 0.55,
+          transparent: true, opacity: 0.97, roughness: 0.35,
         }),
       );
       mesh.position.set(x, 1.55, z);
       mesh.castShadow = true;
+      // Glowing core and a tilted halo ring so a crate reads as a
+      // pickup from halfway down the straight.
+      const core = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.62), glowingTrim(0xffe14d, 1.15),
+      );
+      mesh.add(core);
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(1.85, 0.09, 8, 30), glowingTrim(0x3dffc8, 0.9),
+      );
+      halo.rotation.x = Math.PI / 2.6;
+      mesh.add(halo);
       scene.add(mesh);
       this.crates.push({ x, z, mesh, phase, cooldown: 0 });
     };
@@ -65,8 +80,9 @@ export class ItemSystem {
   dropPuddle(x, z, owner, permanent = false) {
     const mesh = new THREE.Mesh(
       new THREE.CircleGeometry(3.1, 22),
-      new THREE.MeshLambertMaterial({
-        color: 0x7b2dbe, emissive: 0x2c0a4a, transparent: true, opacity: 0.88,
+      glossyPaint(0x7b2dbe, {
+        roughness: 0.12, emissive: 0x2c0a4a, emissiveIntensity: 0.8,
+        transparent: true, opacity: 0.9,
       }),
     );
     mesh.rotation.x = -Math.PI / 2;
@@ -85,13 +101,22 @@ export class ItemSystem {
     const f = forwardOf(owner.heading);
     const mesh = new THREE.Group();
     const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.85, 0.95, 0.42, 18),
-      new THREE.MeshLambertMaterial({ color: 0xff4769, emissive: 0x550f22 }),
+      new THREE.CylinderGeometry(0.85, 0.95, 0.42, 24),
+      brushedMetal(0xff4769, { roughness: 0.3, emissive: 0x550f22 }),
     );
     cap.castShadow = true;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const ridge = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.44, 0.16),
+        brushedMetal(0xb81f45, { roughness: 0.35 }),
+      );
+      ridge.position.set(Math.cos(a) * 0.94, 0, Math.sin(a) * 0.94);
+      mesh.add(ridge);
+    }
     const star = new THREE.Mesh(
       new THREE.CylinderGeometry(0.45, 0.45, 0.5, 5),
-      new THREE.MeshLambertMaterial({ color: 0xffe14d }),
+      glowingTrim(0xffe14d, 0.75),
     );
     mesh.add(cap, star);
     mesh.position.set(owner.x + f.x * 2.6, 1.1, owner.z + f.z * 2.6);

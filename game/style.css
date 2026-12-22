@@ -11,20 +11,24 @@ body {
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 .panel {
-  position: absolute; background: #fff7e6; border: 4px solid #1d1440;
-  border-radius: 18px; box-shadow: 5px 5px 0 #1d1440; padding: 8px 16px;
+  position: absolute; border: 4px solid #1d1440;
+  background: linear-gradient(180deg, #fffdf4, #ffeec9);
+  border-radius: 18px; box-shadow: 5px 6px 0 rgba(29,20,64,.92), inset 0 2px 0 #fff;
+  padding: 8px 16px;
   display: flex; align-items: baseline; gap: 8px;
 }
 .tiny { font-size: 13px; letter-spacing: 2px; color: #e63b7a; }
 #lapBox { top: 18px; left: 18px; transform: rotate(-2deg); }
 #lapNum { font-size: 44px; line-height: 1; }
-#posBox { top: 18px; right: 18px; transform: rotate(1.5deg); background: #ffe14d; }
+#posBox { top: 18px; right: 18px; transform: rotate(1.5deg);
+  background: linear-gradient(180deg, #fff3a6, #ffc21c); }
 #posNum { font-size: 44px; line-height: 1; }
 #clock { font-size: 20px; margin-left: 10px; }
 #itemBox { left: 18px; bottom: 18px; flex-direction: column; gap: 0; min-width: 190px;
-  background: #b8f1ff; transform: rotate(1deg); }
+  background: linear-gradient(180deg, #d8f6ff, #8fd8f2); transform: rotate(1deg); }
 #itemName { font-size: 24px; line-height: 1.15; }
-#speedBox { right: 226px; bottom: 18px; background: #ffd1e8; }
+#speedBox { right: 226px; bottom: 18px;
+  background: linear-gradient(180deg, #ffe3f0, #ff9ecb); }
 #speedNum { font-size: 36px; line-height: 1; }
 #minimap {
   position: absolute; right: 18px; bottom: 18px; width: 190px; height: 190px;
@@ -57,7 +61,8 @@ body {
   position: fixed; inset: 0; z-index: 9; display: flex;
   align-items: center; justify-content: center;
 }
-#results { justify-content: flex-end; padding-right: 44px; background: none; }
+#results { justify-content: flex-end; padding-right: 30px; background: none; }
+#resultCard { padding: 18px 26px; }
 #menu {
   background:
     radial-gradient(circle, rgba(29,20,64,.14) 2.2px, transparent 2.6px) 0 0/26px 26px,
@@ -85,7 +90,7 @@ button:hover { background: #ff5d8f; transform: translate(-2px, -2px); box-shadow
 #howto b { background: #ffe14d; border: 2px solid #1d1440; border-radius: 7px; padding: 0 7px; }
 #resultTitle { font-size: 50px; color: #ff5d8f; -webkit-text-stroke: 2px #1d1440;
   text-shadow: 5px 5px 0 #ffe14d; }
-#standings { list-style: none; margin: 12px auto 2px; width: 372px; text-align: left; }
+#standings { list-style: none; margin: 10px auto 2px; width: 330px; text-align: left; }
 #standings li {
   display: flex; gap: 12px; align-items: center; font-size: 20px;
   padding: 5px 14px; border: 3px solid #1d1440; border-radius: 14px; margin: 7px 0;
